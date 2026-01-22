@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CRD – Page de travail interactive</title>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.6;
+      color: #333;
+    }
+
+    /* ===== MODE ÉDITION ===== */
+    .editable[contenteditable="true"] {
+      outline: 2px dashed #667eea;
+      background: rgba(102,126,234,0.05);
+      cursor: text;
+    }
+
+    .editor-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      color: white;
+      padding: 10px 20px;
+      display: flex;
+      gap: 10px;
+      z-index: 9999;
+    }
+
+    .editor-bar button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .editor-bar button.secondary {
+      background: #334155;
+    }
+
+    .spacer {
+      height: 60px;
+    }
+
+    /* ===== STYLE ORIGINAL ===== */
+    .hero {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 60px 20px;
+      text-align: center;
+    }
+
+    .hero h1 { font-size: 42px; margin-bottom: 20px; font-weight: 800; }
+    .hero p { font-size: 22px; margin-bottom: 30px; }
+
+    .cta-button {
+      background: white;
+      color: #667eea;
+      padding: 18px 40px;
+      font-size: 20px;
+      font-weight: bold;
+      border-radius: 50px;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 60px 20px;
+    }
+
+    h2 {
+      font-size: 32px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .box {
+      padding: 30px;
+      border-radius: 10px;
+      margin-bottom: 40px;
+    }
+
+    .problem { background: #fee2e2; border-left: 5px solid #ef4444; }
+    .solution { background: #d1fae5; border-left: 5px solid #10b981; }
+
+    .pricing {
+      background: #f1f5f9;
+      padding: 60px 20px;
+    }
+
+    .pricing-card {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+    }
+
+    .cta-section {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 60px 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<!-- BARRE ÉDITEUR -->
+<div class="editor-bar">
+  <button onclick="toggleEdit()">✏️ Activer / Désactiver édition</button>
+  <button class="secondary" onclick="saveContent()">💾 Sauvegarder</button>
+  <button class="secondary" onclick="resetContent()">♻️ Reset</button>
+</div>
+<div class="spacer"></div>
+
+<!-- CONTENU -->
+<div class="hero editable" data-key="hero">
+  <h1>🎯 Transformez vos réunions en décisions claires</h1>
+  <p>Comptes rendus décisionnels professionnels • Livrés en 48h maximum</p>
+  <a class="cta-button">Voir les tarifs</a>
+</div>
+
+<div class="container">
+  <div class="box problem editable" data-key="problem">
+    <h3>Vous perdez un temps précieux après chaque réunion...</h3>
+    <ul>
+      <li>Des heures à réécouter pour retrouver les points clés</li>
+      <li>Des décisions qui se perdent</li>
+      <li>Des actions oubliées</li>
+    </ul>
+  </div>
+
+  <div class="box solution editable" data-key="solution">
+    <h3>Mes comptes rendus décisionnels vous donnent...</h3>
+    <ul>
+      <li>Décisions claires</li>
+      <li>Plan d’action concret</li>
+      <li>Document prêt à partager</li>
+    </ul>
+  </div>
+</div>
+
+<div class="pricing editable" data-key="pricing">
+  <div class="container">
+    <h2>Tarifs</h2>
+    <div class="pricing-card">
+      <h3>Mission ponctuelle</h3>
+      <p><strong>100€</strong> – 1 CRD</p>
+    </div>
+    <div class="pricing-card">
+      <h3>Pack Starter</h3>
+      <p><strong>270€</strong> – 3 CRD</p>
+    </div>
+  </div>
+</div>
+
+<div class="cta-section editable" data-key="contact">
+  <h2>Prêt à gagner du temps ?</h2>
+  <p>Contact : votre@email.com</p>
+</div>
+
+<!-- SCRIPT INTERACTIF -->
+<script>
+  let editMode = false;
+
+  const blocks = document.querySelectorAll(".editable");
+
+  // Charger contenu sauvegardé
+  blocks.forEach(block => {
+    const key = block.dataset.key;
+    const saved = localStorage.getItem("crd_" + key);
+    if (saved) block.innerHTML = saved;
+  });
+
+  function toggleEdit() {
+    editMode = !editMode;
+    blocks.forEach(b => b.contentEditable = editMode);
+  }
+
+  function saveContent() {
+    blocks.forEach(block => {
+      const key = block.dataset.key;
+      localStorage.setItem("crd_" + key, block.innerHTML);
+    });
+    alert("Contenu sauvegardé localement ✅");
+  }
+
+  function resetContent() {
+    if (confirm("Réinitialiser tout le contenu ?")) {
+      blocks.forEach(block => {
+        const key = block.dataset.key;
+        localStorage.removeItem("crd_" + key);
+        location.reload();
+      });
+    }
+  }
+</script>
+
+</body>
+</html>
